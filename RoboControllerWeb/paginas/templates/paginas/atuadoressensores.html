@@ -1,0 +1,71 @@
+{% extends 'paginas/modelo-lic.html' %}
+
+{%load static}
+
+{% block conteudo %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indicativo de Ligado/Desligado</title>
+<style>
+    .status-indicator {
+        width: 50px;
+        height: 30px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 14px;
+        font-weight: bold;
+        color: white;
+    }
+
+    .ligado {
+        background-color: #4caf50; /* Cor quando ligado */
+    }
+
+    .desligado {
+        background-color: #ff3d00; /* Cor quando desligado */
+    }
+</style>
+</head>
+<body>
+<h2>Controle de Objeto</h2>
+<div id="status" class="status-indicator desligado">Desligado</div>
+<button onclick="toggleStatus()">Alternar</button>
+
+<script>
+    function toggleStatus() {
+        var statusElement = document.getElementById('status');
+        if (statusElement.classList.contains('ligado')) {
+            statusElement.classList.remove('ligado');
+            statusElement.classList.add('desligado');
+            statusElement.textContent = 'Desligado';
+        } else {
+            statusElement.classList.remove('desligado');
+            statusElement.classList.add('ligado');
+            statusElement.textContent = 'Ligado';
+        }
+    }
+</script>
+</body>
+</html>
+
+
+
+<!-- <h2 class="text-center my-3 my-xl-5">Sensores</h2>
+
+<div class="col-6 col-md-4 col-xxl-2">
+  <div class="card rounded-0 border-0">
+    <div class="card-header bg-black text-bg-dark">
+      <p class="text-center card-text">
+        <h1>Colocar feedback atuadores</h1>
+      </p>
+    </div>
+  </div>
+</div>
+</div> -->
+
+{% endblock %}

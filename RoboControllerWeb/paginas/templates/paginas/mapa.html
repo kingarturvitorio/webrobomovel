@@ -1,0 +1,92 @@
+
+{% extends 'paginas/modelo-lic.html' %}
+
+{% load static %}
+
+{% block conteudo %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Rota ROS2</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+    <h1>Iniciar Rota no ROS2</h1>
+    <div id="map" style="height: 400px;"></div>
+    <button id="start">Iniciar</button>
+    <button id="stop">Concluir</button>
+    <button id="sendWaypoints">Enviar Waypoints ao ROS2</button> <!-- Novo botão -->
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([-23.55052, -46.633308], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+        }).addTo(map);
+
+        var route = [];
+        var recording = false;
+
+        document.getElementById('start').addEventListener('click', function() {
+            recording = true;
+            route = [];
+        });
+
+        document.getElementById('stop').addEventListener('click', function() {
+            recording = false;
+            fetch('/enviar-rota/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({rota: route})
+            })
+            .then(response => response.json())
+            .then(data => console.log(data))
+            .catch(error => console.error('Erro:', error));
+        });
+
+        map.on('click', function(e) {
+            if (recording) {
+                var coord = e.latlng;
+                route.push([coord.lat, coord.lng]);
+                L.marker([coord.lat, coord.lng]).addTo(map);
+            }
+        });
+
+        // Função para enviar os waypoints ao ROS2
+        document.getElementById('sendWaypoints').addEventListener('click', function() {
+            if (route.length === 0) {
+                alert('Nenhuma rota gravada.');
+                return;
+            }
+
+            // Envia os waypoints ao servidor Django que, por sua vez, enviará ao ROS2
+            fetch('/iniciar-rota/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({waypoints: route})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Waypoints enviados ao ROS2 com sucesso!');
+                } else {
+                    alert('Erro ao enviar os waypoints.');
+                }
+            })
+            .catch(error => console.error('Erro:', error));
+        });
+    </script>
+</body>
+</html>
+
+{% endblock %}

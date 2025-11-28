@@ -1,0 +1,307 @@
+{% extends 'paginas/modelo-lic.html' %}
+
+
+{% block title %}Controle ROS2 - Iniciar/Parar Nó{% endblock %}
+
+{% load static %}
+
+{% block conteudo %}
+
+<body class="bg-dark">
+    <div class="container-fluid py-3">
+        <!-- Header -->
+        <header class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-gradient-primary text-white">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h1 class="h3 mb-0">
+                                    <i class="fas fa-robot me-2"></i>Controle do Robô - GamePad
+                                </h1>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="d-flex align-items-center justify-content-md-end gap-3">
+                                    <span id="status" class="badge bg-danger fs-6">Desconectado</span>
+                                    <button id="connectBtn" class="btn btn-success">
+                                        <i class="fas fa-plug me-2"></i>Conectar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="row g-4">
+            <!-- Coluna Esquerda - Controles -->
+            <div class="col-lg-8">
+                <!-- GamePad Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h3 class="h5 mb-0"><i class="fas fa-gamepad me-2"></i>Controle GamePad</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <!-- Joystick -->
+                                    <div class="col-md-6 text-center mb-4 mb-md-0">
+                                        <div class="joystick-container mx-auto">
+                                            <div class="joystick" id="joystick">
+                                                <div class="joystick-handle"></div>
+                                                <div class="left-indicator">←</div>
+                                                <div class="right-indicator">→</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Botões de Direção -->
+                                    <div class="col-md-6">
+                                        <div class="direction-buttons">
+                                            <h6 class="text-center mb-3">Controle de Direção</h6>
+                                            <div class="d-grid gap-2">
+                                                <!-- Linha 1: Frente -->
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-12">
+                                                        <button class="btn btn-direction btn-forward w-100"
+                                                            data-vx="0.5" data-vz="0">
+                                                            <i class="fas fa-arrow-up me-2"></i>Frente
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Linha 2: Esquerda, Parar, Direita -->
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-4">
+                                                        <button class="btn btn-direction btn-left w-100" data-vx="0"
+                                                            data-vz="0.8">
+                                                            <i class="fas fa-arrow-left"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <button class="btn btn-danger w-100" id="stopBtn">
+                                                            <i class="fas fa-stop"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <button class="btn btn-direction btn-right w-100" data-vx="0"
+                                                            data-vz="-0.8">
+                                                            <i class="fas fa-arrow-right"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Linha 3: Trás -->
+                                                <div class="row g-2">
+                                                    <div class="col-12">
+                                                        <button class="btn btn-direction btn-backward w-100"
+                                                            data-vx="-0.5" data-vz="0">
+                                                            <i class="fas fa-arrow-down me-2"></i>Trás
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Controle de Velocidade -->
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <div class="speed-controls">
+                                            <h6 class="text-center mb-3">Controle de Velocidade</h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Velocidade Linear: <span
+                                                            id="linearSpeedValue">0.50 m/s</span></label>
+                                                    <input type="range" class="form-range" id="linearSpeedSlider"
+                                                        min="0.1" max="1.0" step="0.1" value="0.5">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Velocidade Angular: <span
+                                                            id="angularSpeedValue">1.00 rad/s</span></label>
+                                                    <input type="range" class="form-range" id="angularSpeedSlider"
+                                                        min="0.1" max="2.0" step="0.1" value="1.0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navegação Autônoma -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h3 class="h5 mb-0"><i class="fas fa-map-marked-alt me-2"></i>Navegação Autônoma</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header">
+                                                <h6 class="mb-0">Waypoint Absoluto</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-2">
+                                                    <div class="col-12">
+                                                        <label class="form-label">X (metros)</label>
+                                                        <input type="number" class="form-control" id="goalX" step="0.1"
+                                                            value="2.0">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <label class="form-label">Y (metros)</label>
+                                                        <input type="number" class="form-control" id="goalY" step="0.1"
+                                                            value="1.0">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <label class="form-label">Yaw (graus) - Opcional</label>
+                                                        <input type="number" class="form-control" id="goalYaw" step="1"
+                                                            placeholder="90">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <button class="btn btn-primary w-100" id="goToPoseBtn">
+                                                            <i class="fas fa-play me-2"></i>Ir para Posição
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header">
+                                                <h6 class="mb-0">Waypoints Rápidos</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-2">
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-primary w-100 waypoint-btn"
+                                                            data-x="1.0" data-y="0.0">
+                                                            <i class="fas fa-arrow-up me-1"></i>Frente 1m
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-primary w-100 waypoint-btn"
+                                                            data-x="-1.0" data-y="0.0">
+                                                            <i class="fas fa-arrow-down me-1"></i>Trás 1m
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-primary w-100 waypoint-btn"
+                                                            data-x="0.0" data-y="1.0">
+                                                            <i class="fas fa-arrow-left me-1"></i>Esquerda 1m
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-primary w-100 waypoint-btn"
+                                                            data-x="0.0" data-y="-1.0">
+                                                            <i class="fas fa-arrow-right me-1"></i>Direita 1m
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-warning w-100 waypoint-btn"
+                                                            data-x="0.0" data-y="0.0" data-yaw="90">
+                                                            <i class="fas fa-redo me-1"></i>+90°
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <button class="btn btn-outline-warning w-100 waypoint-btn"
+                                                            data-x="0.0" data-y="0.0" data-yaw="-90">
+                                                            <i class="fas fa-undo me-1"></i>-90°
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita - Status e Informações -->
+            <div class="col-lg-4">
+                <!-- Status do Robô -->
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h3 class="h5 mb-0"><i class="fas fa-info-circle me-2"></i>Status do Robô</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Posição (X, Y):</span>
+                                <span id="position" class="badge bg-primary">0.00, 0.00</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Orientação:</span>
+                                <span id="orientation" class="badge bg-info">0.00°</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Estado:</span>
+                                <span id="robotState" class="badge bg-secondary">Desconhecido</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Movendo:</span>
+                                <span id="movingStatus" class="badge bg-danger">Não</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>Referência:</span>
+                                <span id="referenceFrame" class="badge bg-warning">Original</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controle de Odometria -->
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h3 class="h5 mb-0"><i class="fas fa-compass me-2"></i>Controle de Odometria</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-warning" id="resetOdomBtn">
+                                <i class="fas fa-sync-alt me-2"></i>Zerar Odometria
+                            </button>
+                            <button class="btn btn-outline-warning" id="resetOdomWithYawBtn">
+                                <i class="fas fa-compass me-2"></i>Zerar com Yaw Atual
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h3 class="h5 mb-0"><i class="fas fa-terminal me-2"></i>Logs do Sistema</h3>
+                        <button class="btn btn-sm btn-outline-light" id="clearLogsBtn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="logs" class="logs-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+
+{% endblock %}
+
+
+
+{% block scripts %}
+<script src="{% static 'js/robomovel.js' %}"></script>
+<script src="{% static 'js/webmetric.js' %}"></script>
+{% endblock %}

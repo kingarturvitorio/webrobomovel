@@ -1,0 +1,167 @@
+{% extends 'paginas/modelo-lic.html' %}
+<!-- index.html -->
+{%load static}
+
+{% load crispy_forms_tags %}
+
+{% block conteudo %}
+
+<head>
+    <title>Gráficos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    
+</head>
+
+<body>
+
+    <div class="row">
+        <div class="col-2 col-md-6 col-xxl-6">
+          <div class="card rounded-0 border-0">
+            <div class="card-header bg-black text-bg-dark">
+              <p class="text-center card-text">
+
+                <canvas id="grafico_temperatura" width="200" height="120"></canvas>
+                <script>
+                    $(document).ready(function () {
+                        var ctx = document.getElementById('grafico_temperatura').getContext('2d');
+                        var chart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: [],
+                                datasets: [{
+                                    label: 'Velocidade',
+                                    borderColor: 'rgb(75, 192, 192)',
+                                    data: [],
+                                    fill: false
+                                }],
+                            },
+                            options: {
+                                scales: {
+                                    x: {
+                                        ticks: {
+                                            display: true
+                                        },
+                                        gridLines: {
+                                            display: true
+                                        }
+                                    },
+                                    y: {
+                                        suggestedMin: 20,
+                                        suggestedMax: 60,
+                                    }
+                                }
+                            }
+                        });
+            
+                        $.ajax({
+                            url: '/plotar-dados-lista-temperaturas/',  // Substitua pelo URL correto da sua visão Django
+                            success: function (response) {
+                                chart.data.labels = response.timestamps
+                                chart.data.datasets[0].data = response.temperaturas
+            
+                                chart.update();
+                                // console.log(response);
+                            }
+                        });
+            
+                        setInterval(async function () {
+                            $.ajax({
+                                url: '/dados-sensor/',  // Substitua pelo URL correto da sua visão Django
+                                success: function (response) {
+                                    chart.data.labels.push(response.timestamps)
+                                    chart.data.datasets[0].data.push(response.temperaturas)
+            
+                                    chart.update();
+                                    // console.log(response);
+                                }
+                            });
+                        }, 1000);  // Atualiza a cada 5 segundos (5000 milissegundos)
+                    });
+                </script>
+
+ 
+              </p>
+            </div>
+          </div>
+        </div>
+      
+        <div class="col-2 col-md-6 col-xxl-6">
+          <div class="card rounded-0 border-0">
+            <div class="card-header bg-black text-bg-dark">
+              <p class="text-center card-text">
+
+                <canvas id="grafico_humidity" width="100" height="60"></canvas>
+                <script>
+                    $(document).ready(function () {
+                        var ctx = document.getElementById('grafico_humidity').getContext('2d');
+                        var chart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: [],
+                                datasets: [{
+                                    label: 'Aceleração',
+                                    borderColor: 'rgb(75, 192, 192)',
+                                    data: [],
+                                    fill: false
+                                }],
+                            },
+                            options: {
+                                scales: {
+                                    x: {
+                                        ticks: {
+                                            display: true
+                                        },
+                                        gridLines: {
+                                            display: true
+                                        }
+                                    },
+                                    y: {
+                                        suggestedMin: 20,
+                                        suggestedMax: 60,
+                                    }
+                                }
+                            }
+                        });
+            
+                        $.ajax({
+                            url: '/plotar-dados-lista-luminosidades/',  // Substitua pelo URL correto da sua visão Django
+                            success: function (response) {
+                                chart.data.labels = response.timestamps
+                                chart.data.datasets[0].data = response.luminosidades
+            
+                                chart.update();
+                                // console.log(response);
+                            }
+                        });
+            
+                        setInterval(async function () {
+                            $.ajax({
+                                url: '/dados-sensor-luminosidade/',  // Substitua pelo URL correto da sua visão Django
+                                success: function (response) {
+                                    chart.data.labels.push(response.timestamps)
+                                    chart.data.datasets[0].data.push(response.luminosidades)
+            
+                                    chart.update();
+                                    // console.log(response);
+                                }
+                            });
+                        }, 1000);  // Atualiza a cada 5 segundos (5000 milissegundos)
+                    });
+                </script>
+
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      </div>
+      
+
+
+</body>
+
+
+{% endblock %}

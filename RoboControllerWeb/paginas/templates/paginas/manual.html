@@ -1,0 +1,99 @@
+{% extends 'paginas/modelo-lic.html' %}
+
+{%load static}
+
+{% block conteudo %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+    <title>Joystick</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.10.1/nipplejs.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.10.1/nipplejs.min.css">
+    <style>
+        #container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 100px auto;
+        }
+
+        #joystick {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+
+<div class="row">
+
+    <div id="container">
+        <h3>Comando Manual do Robô</h3>
+        <div id="joystick"></div>
+    </div>
+</div>
+
+<div class="row">
+
+
+    <div class="col-6 col-md-4 col-xxl-2">
+        <div class="card rounded-0 border-0">
+          <div class="card-header bg-black text-bg-dark">
+            <p class="text-center card-text">
+              <h1>Acionar Buzina</h1>
+              <button class="action-button btn btn-success" data-action="ligar_led">Ligar</button>
+              <button class="action-button btn btn-danger" data-action="desligar_led">Desligar</button>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xxl-2">
+        <div class="card rounded-0 border-0">
+          <div class="card-header bg-black text-bg-dark">
+            <p class="text-center card-text">
+              <h1>Acionar Farol</h1>
+              <button class="action-button btn btn-success" data-action="ligar_led">Ligar</button>
+              <button class="action-button btn btn-danger" data-action="desligar_led">Desligar</button>
+            </p>
+          </div>
+        </div>
+      </div>
+
+</div>
+
+</html>
+
+{% block scripts %}
+
+<script>
+
+    // script.js
+    $(document).ready(function () {
+        var options = {
+            zone: document.getElementById('joystick'),
+            mode: 'static', // Defina o modo como 'static'
+            position: { left: '50%', top: '50%' }, // Posicione o joystick no centro
+            color: 'blue',
+        };
+
+        var manager = nipplejs.create(options);
+
+        manager.on('move', function (evt, data) {
+            console.log(data);
+        });
+
+        manager.on('end', function () {
+            // Ações quando o joystick é solto
+        });
+    });
+
+</script>
+
+{% endblock %}
+
+{% endblock %}
+

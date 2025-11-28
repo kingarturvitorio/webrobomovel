@@ -1,0 +1,102 @@
+
+{% extends 'paginas/modelo-lic.html' %}
+
+{% load static %}
+
+{% block conteudo %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Rota ROS2</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+</head>
+<body>
+    <h1>Geracao de rotas no ROS2</h1>
+    <div id="map" style="height: 500px;"></div>
+
+    <script>
+        var map = L.map('map').setView([-23.5505, -46.6333], 13);
+    
+        // Adiciona a camada de tiles (mapa base)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+        }).addTo(map);
+    
+        // Grupo onde os elementos desenhados serão armazenados
+        var drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+    
+        // Controle de desenho
+        var drawControl = new L.Control.Draw({
+            edit: {
+                featureGroup: drawnItems
+            },
+            draw: {
+                polygon: false,
+                polyline: false,
+                circle: false,
+                circlemarker: false,
+                marker: false,
+                rectangle: {
+                    shapeOptions: {
+                        clickable: true
+                    }
+                }
+            }
+        });
+        map.addControl(drawControl);
+    
+        var currentLayer;
+    
+        // Evento disparado ao iniciar o desenho
+        map.on('draw:drawstart', function (event) {
+            if (currentLayer) {
+                map.removeLayer(currentLayer); // Remove o retângulo anterior se houver
+            }
+        });
+    
+        // Evento disparado quando o desenho do retângulo é concluído
+        map.on('draw:created', function (event) {
+    var layer = event.layer;
+    var bounds = layer.getBounds();
+    var lat1 = bounds.getSouthWest().lat;
+    var lon1 = bounds.getSouthWest().lng;
+    var lat2 = bounds.getNorthEast().lat;
+    var lon2 = bounds.getNorthEast().lng;
+
+    // Log para verificar as coordenadas
+    console.log(`lat1: ${lat1}, lon1: ${lon1}, lat2: ${lat2}, lon2: ${lon2}`);
+
+    // Construindo a URL para a requisição
+    var url = `/generate-path?lat1=${lat1}&lon1=${lon1}&lat2=${lat2}&lon2=${lon2}`;
+    console.log(`URL: ${url}`);
+
+    // Enviando a requisição para a API
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Erro da API:', data.error);
+            } else {
+                // Lógica para lidar com o retorno da API
+                var path = data.path;
+                var latlngs = path.map(function(coord) {
+                    return [coord[1], coord[0]];
+                });
+                var polyline = L.polyline(latlngs, {color: 'blue'}).addTo(map);
+                map.fitBounds(polyline.getBounds());
+            }
+        })
+        .catch(error => console.error('Erro na requisição:', error));
+});
+    </script>
+</body>
+</html>
+
+{% endblock %}
